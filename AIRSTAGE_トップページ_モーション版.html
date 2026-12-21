@@ -78,10 +78,10 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .hero-sub .scene{filter:grayscale(1) contrast(1.08) brightness(1.04)}
 .hero-sub::after{content:"";position:absolute;inset:0;background:#1d3a66;mix-blend-mode:multiply;opacity:.32;pointer-events:none;z-index:1}
 /* left: lower left, bleeds off the left edge */
-/* left: a smaller card laid over the lower-left of the column, always inside the first screen */
-.hero-fig{position:absolute;margin:0;z-index:3;left:calc(min(380px,35.5vw - 88px) + 80px);width:19vw;bottom:calc(6vh + 30px);height:min(26vh,13vw)}
+/* left: bleeds off the lower-left edge, sized so it always fits under the copy in the first screen */
+.hero-fig{position:absolute;margin:0;z-index:3;left:0;width:27vw;bottom:calc(3vh + 34px);height:max(96px,min(30vh,15vw,100vh - max(130px,16vh) - 560px))}
 .hero-fig .hero-third{position:relative;overflow:hidden;width:100%;height:100%}
-.hero-cap{position:absolute;left:-12px;top:calc(100% + 12px);padding:4px 16px 12px 12px;background:var(--ground);display:flex;align-items:center;gap:12px;font:600 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#555;white-space:nowrap}
+.hero-cap{position:absolute;left:44px;top:calc(100% + 12px);padding:4px 16px 12px 12px;background:var(--ground);display:flex;align-items:center;gap:12px;font:600 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#555;white-space:nowrap}
 .hero-cap i{display:block;width:28px;height:1px;background:#999}
 .hero .scroll-hint{left:auto;right:56px;z-index:3}
 @media (max-width:1100px){
