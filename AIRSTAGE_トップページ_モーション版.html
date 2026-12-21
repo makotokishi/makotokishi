@@ -74,11 +74,15 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 /* right: overlaps the column, bleeds off the right edge */
 .hero-sub{left:48vw;right:0;top:31%;height:38%;z-index:2}
 /* separate the windows: ground-colour frame + soft depth, right window in a cool mono tone */
-.hero-sub,.hero-left .hero-third{box-shadow:0 0 0 12px var(--ground),0 40px 70px -40px rgba(0,0,0,.45)}
+.hero-sub,.hero-third{box-shadow:0 0 0 12px var(--ground),0 40px 70px -40px rgba(0,0,0,.45)}
 .hero-sub .scene{filter:grayscale(1) contrast(1.08) brightness(1.04)}
 .hero-sub::after{content:"";position:absolute;inset:0;background:#1d3a66;mix-blend-mode:multiply;opacity:.32;pointer-events:none;z-index:1}
 /* left: lower left, bleeds off the left edge */
-.hero-left .hero-third{position:relative;overflow:hidden;margin:48px 0 6vh -56px;width:25vw;flex:1 1 auto;min-height:220px;max-height:46vh}
+/* left: a smaller card laid over the lower-left of the column, always inside the first screen */
+.hero-fig{position:absolute;margin:0;z-index:3;left:calc(min(380px,35.5vw - 88px) + 80px);width:19vw;bottom:calc(6vh + 30px);height:min(26vh,13vw)}
+.hero-fig .hero-third{position:relative;overflow:hidden;width:100%;height:100%}
+.hero-cap{position:absolute;left:-12px;top:calc(100% + 12px);padding:4px 16px 12px 12px;background:var(--ground);display:flex;align-items:center;gap:12px;font:600 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#555;white-space:nowrap}
+.hero-cap i{display:block;width:28px;height:1px;background:#999}
 .hero .scroll-hint{left:auto;right:56px;z-index:3}
 @media (max-width:1100px){
  .hero{height:auto;min-height:0;padding-bottom:64px}
@@ -87,8 +91,9 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
  .hero-media{position:relative;inset:auto;height:min(118vw,880px);margin:56px -56px 0}
  .hero-main{left:27%;width:44%}
  .hero-sub{left:50%;top:14%;height:30%}
- .hero-sub,.hero-left .hero-third{box-shadow:0 0 0 8px var(--ground),0 30px 50px -30px rgba(0,0,0,.45)}
- .hero-left .hero-third{position:absolute;z-index:3;left:0;bottom:calc(64px + min(118vw,880px)*.1);width:40%;height:min(34vw,250px);min-height:0;max-height:none;margin:0}
+ .hero-sub,.hero-third{box-shadow:0 0 0 8px var(--ground),0 30px 50px -30px rgba(0,0,0,.45)}
+ .hero-fig{left:56px;bottom:12%;width:38%;height:min(32vw,240px)}
+ .hero-cap{left:-8px;top:calc(100% + 8px);padding:2px 12px 8px 8px}
  .hero .scroll-hint{display:none}
 }
 .scroll-hint{position:absolute;left:56px;bottom:40px;display:flex;align-items:center;gap:14px;font-size:11px}
@@ -286,9 +291,9 @@ footer .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16p
 <p class="hero-lead" style="font-size:14px;color:#333"><span class="nw">確かなインフラの技術で企業を支えてきた私たちが、</span><span class="nw">いま、AIを人の手の届くところまで運びます。</span></p>
 <a class="more hero-more" href="#about">About us <span aria-hidden="true">→</span></a>
 </div>
-<div class="hero-third"><div class="scene" aria-hidden="true"><div class="sl s1"></div><div class="sl s2"></div><div class="sl s3"></div><div class="sl s4"></div><div class="sl s5"></div></div></div>
 </div>
 <div class="hero-media">
+<figure class="hero-fig"><div class="hero-third"><div class="scene" aria-hidden="true"><div class="sl s1"></div><div class="sl s2"></div><div class="sl s3"></div><div class="sl s4"></div><div class="sl s5"></div></div></div><figcaption class="hero-cap" aria-hidden="true"><span class="hc-n">01</span><i></i><span class="hc-t">Cityscape</span></figcaption></figure>
 <div class="hero-main"><div class="scene" aria-hidden="true"><div class="sl s1"></div><div class="sl s2"></div><div class="sl s3"></div><div class="sl s4"></div><div class="sl s5"></div></div></div>
 <div class="hero-sub"><div class="scene" aria-hidden="true"><div class="sl s1"></div><div class="sl s2"></div><div class="sl s3"></div><div class="sl s4"></div><div class="sl s5"></div></div></div>
 <p class="sr">都市の街並み、オフィス、働く人々、夜の地球の写真が順に切り替わります。</p>
@@ -445,11 +450,13 @@ addEventListener('beforeunload', () => window.scrollTo(0, 0));
 {
   const hero = document.querySelector('.hero');
   const lay = () => {
-    const scs = [...hero.querySelectorAll('.scene')], rs = scs.map(sc => sc.parentElement.getBoundingClientRect());
+    const off = el => { const f = el.closest('.hero-fig'); return f && window.gsap ? gsap.getProperty(f, 'y') : 0; };
+    const box = el => { const r = el.getBoundingClientRect(), y = off(el); return { left: r.left, right: r.right, top: r.top - y, bottom: r.bottom - y, width: r.width, height: r.height }; };
+    const scs = [...hero.querySelectorAll('.scene')], rs = scs.map(sc => box(sc.parentElement));
     const hr = { left: Math.min(...rs.map(r => r.left)), top: Math.min(...rs.map(r => r.top)) };
     hr.width = Math.max(...rs.map(r => r.right)) - hr.left; hr.height = Math.max(...rs.map(r => r.bottom)) - hr.top;
     scs.forEach(sc => {
-      const r = sc.parentElement.getBoundingClientRect();
+      const r = box(sc.parentElement);
       Object.assign(sc.style, { left: (hr.left - r.left) + 'px', top: (hr.top - r.top) + 'px', width: hr.width + 'px', height: hr.height + 'px',
         transformOrigin: (r.left - hr.left + r.width / 2) + 'px ' + (r.top - hr.top + r.height / 2) + 'px' });
     });
@@ -534,13 +541,15 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
        .from('.hero .line>span', { yPercent: 110, stagger: 0.12 }, '-=1.6')
        .from('.hero-sub', { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.2')
        .from('.hero-third', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.4')
-       .from('.hero-lead,.hero-more,.scroll-hint,.slide-ind', { y: 24, autoAlpha: 0, stagger: 0.1, duration: 1.2 }, '-=1.2');
+       .from('.hero-lead,.hero-more,.scroll-hint,.slide-ind,.hero-cap', { y: 24, autoAlpha: 0, stagger: 0.1, duration: 1.2 }, '-=1.2');
 
   // hero parallax (smoothed with scrub)
   // the shared photo drifts as one piece behind all three windows
   // the right window looks through a closer "lens": zoomed in, and drifts the other way
   gsap.set('.hero-sub .scene', { scale: 1.28 });
   gsap.to('.hero-main .scene, .hero-third .scene', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.2 } });
+  // the left card rises faster than the rest
+  gsap.to('.hero-fig', { y: () => -0.35 * innerHeight, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true } });
   gsap.to('.hero-sub .scene', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 } });
   ScrollTrigger.addEventListener('refreshInit', () => window.__layScenes && window.__layScenes());
 
@@ -549,6 +558,8 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
     const scenes = [...document.querySelectorAll('.hero .scene')];
     const N = 5, HOLD = 5.5, cur = document.querySelector('.si-cur'), bar = document.querySelector('.slide-ind b');
     const wipes = ['inset(0% 0% 0% 100%)', 'inset(100% 0% 0% 0%)', 'inset(0% 50% 0% 50%)', 'inset(0% 100% 0% 0%)', 'inset(50% 0% 50% 0%)'];
+    const names = ['Cityscape', 'Workplace', 'Office', 'Network', 'Team'];
+    const cap = document.querySelector('.hero-cap'), capN = cap.querySelector('.hc-n'), capT = cap.querySelector('.hc-t');
     let i = 0, k = 0;
     const slidesAt = n => scenes.map(s => s.children[n]);
     const drift = n => gsap.to(slidesAt(n), { scale: 1.06, duration: HOLD + 2, ease: 'none', overwrite: 'auto' });
@@ -563,6 +574,9 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
         .to(out, { scale: 1.14, duration: 1.9, ease: 'expo.inOut', overwrite: 'auto', stagger: 0.15 }, 0);
       gsap.delayedCall(2.2, () => drift(n));
       i = n; if (cur) cur.textContent = String(n + 1).padStart(2, '0');
+      gsap.timeline().to(cap, { autoAlpha: 0, x: -8, duration: 0.4, ease: 'power2.in' })
+        .add(() => { capN.textContent = String(n + 1).padStart(2, '0'); capT.textContent = names[n]; })
+        .fromTo(cap, { autoAlpha: 0, x: 12 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'power3.out' }, 0.9);
       tick(); gsap.delayedCall(HOLD + 1.9, next);
     };
     gsap.delayedCall(2.6, () => { drift(0); tick(); gsap.delayedCall(HOLD, next); });
