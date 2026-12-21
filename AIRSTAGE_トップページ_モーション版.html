@@ -297,7 +297,6 @@ footer .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16p
 <div class="hero-copy">
 <p class="cap"><span class="line"><span>RELIABLE IT, SINCE 2004</span></span></p>
 <h1 class="min"><span class="line"><span>AIを、</span></span><span class="line"><span>仕事と暮らしの</span></span><span class="line"><span>真ん中に。</span></span></h1>
-<p class="hero-lead" style="font-size:14px;color:#333"><span class="nw">確かなインフラの技術で企業を支えてきた私たちが、</span><span class="nw">いま、AIを人の手の届くところまで運びます。</span></p>
 <a class="more hero-more" href="#about">About us <span aria-hidden="true">→</span></a>
 </div>
 </div>
@@ -560,7 +559,7 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
        .from('.hero .line>span', { yPercent: 110, stagger: 0.12 }, '-=1.6')
        .from('.hero-sub', { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.2')
        .from('.hero-third', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.4')
-       .from('.hero-lead,.hero-more,.scroll-hint,.slide-ind,.hero-cap', { y: 24, autoAlpha: 0, stagger: 0.1, duration: 1.2 }, '-=1.2');
+       .from('.hero-more,.scroll-hint,.slide-ind,.hero-cap', { y: 24, autoAlpha: 0, stagger: 0.1, duration: 1.2 }, '-=1.2');
 
   // hero parallax (smoothed with scrub)
   // the shared photo drifts as one piece behind all three windows
