@@ -79,11 +79,20 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .hero-sub::after{content:"";position:absolute;inset:0;background:#1d3a66;mix-blend-mode:multiply;opacity:.32;pointer-events:none;z-index:1}
 /* left: lower left, bleeds off the left edge */
 /* left: bleeds off the lower-left edge, sized so it always fits under the copy in the first screen */
-.hero-fig{position:absolute;margin:0;z-index:3;left:0;width:27vw;bottom:calc(3vh + 34px);height:max(96px,min(30vh,15vw,100vh - max(130px,16vh) - 560px))}
+.hero-fig{position:absolute;margin:0;z-index:3;left:0;width:24vw;bottom:calc(3vh + 34px);height:max(96px,min(30vh,15vw,100vh - max(130px,16vh) - 560px))}
 .hero-fig .hero-third{position:relative;overflow:hidden;width:100%;height:100%}
 .hero-cap{position:absolute;left:44px;top:calc(100% + 12px);padding:4px 16px 12px 12px;background:var(--ground);display:flex;align-items:center;gap:12px;font:600 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#555;white-space:nowrap}
 .hero-cap i{display:block;width:28px;height:1px;background:#999}
 .hero .scroll-hint{left:auto;right:56px;z-index:3}
+/* short laptop screens: lift the copy so the lower-left photo has room */
+@media (min-width:1101px){
+ /* compact copy up top; the lower-left photo starts right under it and runs past the fold */
+ .hero-copy{padding-top:max(96px,13vh);gap:20px}
+ .hero h1{font-size:clamp(24px,2.2vw,32px);line-height:1.8}
+ /* caption runs vertically beside the photo, bottom-aligned */
+ .hero-cap{left:calc(100% + 18px);top:auto;bottom:0;padding:0;background:none;writing-mode:vertical-rl;gap:14px}
+ .hero-cap i{width:1px;height:28px}
+}
 @media (max-width:1100px){
  .hero{height:auto;min-height:0;padding-bottom:64px}
  .hero-copy{padding-top:136px;max-width:560px}
@@ -449,7 +458,17 @@ addEventListener('beforeunload', () => window.scrollTo(0, 0));
 <script>
 {
   const hero = document.querySelector('.hero');
+  const fig = hero.querySelector('.hero-fig'), more = hero.querySelector('.hero-more');
+  // PC: the lower-left photo fills the space under the copy, never covering it
+  const fitFig = () => {
+    if (innerWidth <= 1100) { Object.assign(fig.style, { top: '', bottom: '', height: '' }); hero.style.minHeight = ''; return; }
+    const copyBottom = more.offsetTop + more.offsetHeight;          // hero coords, ignores transforms
+    const top = copyBottom + 44, h = Math.max(220, innerHeight - top);   // from under the copy down to the fold
+    Object.assign(fig.style, { top: top + 'px', bottom: 'auto', height: h + 'px' });
+    hero.style.minHeight = Math.max(innerHeight, top + h) + 'px';
+  };
   const lay = () => {
+    fitFig();
     const off = el => { const f = el.closest('.hero-fig'); return f && window.gsap ? gsap.getProperty(f, 'y') : 0; };
     const box = el => { const r = el.getBoundingClientRect(), y = off(el); return { left: r.left, right: r.right, top: r.top - y, bottom: r.bottom - y, width: r.width, height: r.height }; };
     const scs = [...hero.querySelectorAll('.scene')], rs = scs.map(sc => box(sc.parentElement));
