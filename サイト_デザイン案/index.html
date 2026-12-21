@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIR STAGE トップページ デザイン案</title>
+<meta name="claude:search" content="IT企業のコーポレートサイトのトップページのデザイン案。慣性スクロールと、スクロールに合わせて写真や文字がなめらかに動く演出を確認するためのプレビューページ。モノトーンに紺のアクセント、明朝体の見出しと落ち着いた写真を使ったデザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;600;700&family=Noto+Sans+JP:wght@400;500&family=Zen+Old+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#f2f2f0;--paper:#fff;--ink:#111;--navy:#1d3a66;--night:#0c0d10;--line:#d6d6d2;--sub:#444}
+*{box-sizing:border-box;min-width:0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/2 'Noto Sans JP',sans-serif;letter-spacing:.04em;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+p,h1,h2,h3{margin:0}
+.cap{font-family:Inter,sans-serif;font-weight:600;letter-spacing:.24em;font-size:13px;color:#555}
+.min{font-family:'Zen Old Mincho',serif;font-weight:500;letter-spacing:.14em}
+.more{display:inline-flex;align-items:center;gap:14px;min-height:44px;font:600 14px Inter,sans-serif;letter-spacing:.08em;text-decoration:none;border-bottom:1px solid currentColor;align-self:flex-start;position:relative}
+.more span{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.more:hover span{transform:translateX(6px)}
+.wrap{max-width:1200px;margin:0 auto}
+.nw{display:inline-block}
+.line{display:block;overflow:hidden;padding-bottom:.06em}.line>span{display:inline-block}
+
+/* page curtain (leaving for a lower page) */
+#curtain{position:fixed;inset:0;z-index:100;background:var(--night);color:#f2f2f0;display:flex;align-items:center;justify-content:center;font:700 14px Inter,sans-serif;letter-spacing:.5em;clip-path:inset(100% 0 0 0);pointer-events:none}
+#curtain span{opacity:0}
+/* header */
+header{position:fixed;inset:0 0 auto;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding:24px 56px;transition:transform .6s cubic-bezier(.2,.7,.2,1),background .5s,color .5s}
+header.solid{background:rgba(242,242,240,.92);backdrop-filter:blur(10px)}
+header.hide{transform:translateY(-110%)}
+header{color:#fff;mix-blend-mode:difference}header.dark{color:#fff}header.dark.solid{background:rgba(12,13,16,.8)}
+.logo{display:flex;align-items:baseline;gap:14px;text-decoration:none}
+.logo strong{font:700 20px Inter,sans-serif;letter-spacing:.28em}
+.logo span{font-size:12px;letter-spacing:.1em;opacity:.75}
+nav{display:flex;flex-wrap:wrap;gap:4px 30px;font:600 13px Inter,sans-serif;letter-spacing:.2em}
+nav a{text-decoration:none;position:relative}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
+
+.menu-btn{display:none;width:44px;height:44px;margin-right:-10px;background:none;border:0;color:inherit;cursor:pointer;position:relative}
+.menu-btn i{position:absolute;left:10px;right:10px;height:1.5px;background:currentColor;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.menu-btn i:first-child{top:17px}.menu-btn i:last-child{top:25px;right:18px}
+#menu{position:fixed;inset:0;z-index:60;background:var(--night);color:#f2f2f0;display:flex;flex-direction:column;justify-content:center;gap:40px;padding:96px 32px 48px;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .8s cubic-bezier(.7,0,.2,1),visibility 0s .8s}
+#menu.open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
+#menu nav{flex-direction:column;gap:6px;font:200 clamp(30px,7vw,48px)/1.5 Inter,sans-serif;letter-spacing:.12em}
+#menu nav a{align-self:flex-start;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1)}
+#menu.open nav a{opacity:1;transform:none}
+#menu.open nav a:nth-child(2){transition-delay:.05s}#menu.open nav a:nth-child(3){transition-delay:.1s}#menu.open nav a:nth-child(4){transition-delay:.15s}#menu.open nav a:nth-child(5){transition-delay:.2s}#menu.open nav a:nth-child(6){transition-delay:.25s}#menu.open nav a:nth-child(7){transition-delay:.3s}#menu.open nav a{transition-delay:.4s}
+#menu .close{position:absolute;top:22px;right:22px;width:44px;height:44px;background:none;border:0;color:inherit;cursor:pointer}
+#menu .close::before,#menu .close::after{content:"";position:absolute;left:10px;right:10px;top:21px;height:1.5px;background:currentColor;transform:rotate(45deg)}#menu .close::after{transform:rotate(-45deg)}
+#menu .sub{font-size:12px;color:#9aa3ae;letter-spacing:.1em}
+@media (max-width:1100px){header>nav{display:none}.menu-btn{display:block}}
+
+/* hero slideshow: three windows onto one shared photo */
+.hero .scene{position:absolute;left:0;top:0;width:100%;height:100%}
+.hero .sl{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:50% 50%}
+.hero .sl+.sl{visibility:hidden}
+.s1{background-image:url(img/slide1.jpg)}.s2{background-image:url(img/slide2.jpg)}.s3{background-image:url(img/slide3.jpg)}.s4{background-image:url(img/slide4.jpg)}.s5{background-image:url(img/slide5.jpg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.slide-ind{position:absolute;right:56px;bottom:84px;z-index:3;display:flex;align-items:center;gap:14px;font:600 11px Inter,sans-serif;letter-spacing:.2em}
+.slide-ind i{display:block;width:80px;height:1px;background:#bbb;position:relative}
+.slide-ind b{position:absolute;inset:0;background:#111;transform-origin:left;transform:scaleX(0)}
+@media (max-width:1100px){.slide-ind{display:none}}
+/* hero */
+.hero{position:relative;min-height:100vh;padding:0 56px;overflow:hidden}
+.hero-left{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;width:min(380px,calc(35.5vw - 88px))}
+.hero-copy{padding-top:max(130px,16vh);max-width:380px;display:flex;flex-direction:column;gap:28px}
+.hero h1{font-size:clamp(28px,2.8vw,40px);line-height:1.9;letter-spacing:.18em}
+.hero-media{position:absolute;inset:0;pointer-events:none}
+.hero-media>div{position:absolute;overflow:hidden}
+.hero-media img,.fill{width:100%;height:100%;object-fit:cover}
+/* center: one tall column, full height */
+.hero-main{left:35.5vw;width:44vw;top:0;bottom:0;z-index:1}
+/* right: overlaps the column, bleeds off the right edge */
+.hero-sub{left:48vw;right:0;top:25.3%;height:49.4%;z-index:2}
+/* separate the windows: ground-colour frame + soft depth, right window in a cool mono tone */
+.hero-sub,.hero-third{box-shadow:0 0 0 12px var(--ground),0 40px 70px -40px rgba(0,0,0,.45)}
+.hero-sub .scene{filter:grayscale(1) contrast(1.08) brightness(1.04)}
+.hero-sub::after{content:"";position:absolute;inset:0;background:#1d3a66;mix-blend-mode:multiply;opacity:.32;pointer-events:none;z-index:1}
+/* left: lower left, bleeds off the left edge */
+/* left: bleeds off the lower-left edge, sized so it always fits under the copy in the first screen */
+.hero-fig{position:absolute;margin:0;z-index:3;left:0;width:24vw;bottom:calc(3vh + 34px);height:max(96px,min(30vh,15vw,100vh - max(130px,16vh) - 560px))}
+.hero-fig .hero-third{position:relative;overflow:hidden;width:100%;height:100%}
+.hero-cap{position:absolute;left:44px;top:calc(100% + 12px);padding:4px 16px 12px 12px;background:var(--ground);display:flex;align-items:center;gap:12px;font:600 10px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#555;white-space:nowrap}
+.hero-cap i{display:block;width:28px;height:1px;background:#999}
+.hero .scroll-hint{left:auto;right:56px;z-index:3}
+/* short laptop screens: lift the copy so the lower-left photo has room */
+@media (min-width:1101px){
+ /* compact copy up top; the lower-left photo starts right under it and runs past the fold */
+ .hero-copy{padding-top:max(96px,13vh);gap:20px}
+ .hero h1{font-size:clamp(24px,2.2vw,32px);line-height:1.8}
+ /* caption runs vertically beside the photo, bottom-aligned */
+ .hero-cap{left:calc(100% + 18px);top:auto;bottom:0;padding:0;background:none;writing-mode:vertical-rl;gap:14px}
+ .hero-cap i{width:1px;height:28px}
+}
+@media (max-width:1100px){
+ .hero{height:auto;min-height:0;padding-bottom:64px}
+ .hero-copy{padding-top:136px;max-width:560px}
+ .hero-left{position:static;min-height:0;width:auto}
+ .hero-media{position:relative;inset:auto;height:min(118vw,880px);margin:56px -56px 0}
+ .hero-main{left:20%;width:62%}
+ .hero-sub{left:50%;top:9.5%;height:39%}
+ .hero-sub,.hero-third{box-shadow:0 0 0 8px var(--ground),0 30px 50px -30px rgba(0,0,0,.45)}
+ .hero-fig{left:56px;bottom:12%;width:38%;height:min(32vw,240px)}
+ .hero-cap{left:-8px;top:calc(100% + 8px);padding:2px 12px 8px 8px}
+ .hero .scroll-hint{display:none}
+}
+.scroll-hint{position:absolute;left:56px;bottom:40px;display:flex;align-items:center;gap:14px;font-size:11px}
+.scroll-hint i{display:block;width:64px;height:1px;background:#999;position:relative;overflow:hidden}
+.scroll-hint i::after{content:"";position:absolute;inset:0;background:#111;animation:hint 2.4s cubic-bezier(.7,0,.2,1) infinite}
+@keyframes hint{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+
+/* about (pinned) */
+.about{position:relative;height:100vh;background:var(--night);color:#f2f2f0;overflow:hidden}
+.about-media{position:absolute;inset:0}
+.about-media img{filter:brightness(.42)}
+.bars{position:absolute;inset:0;display:flex;pointer-events:none}
+.bars i{flex:1;border-left:1px solid rgba(242,242,240,.12)}
+.about-copy{position:absolute;inset:0;display:flex;flex-direction:column;gap:32px;align-items:center;justify-content:center;text-align:center;padding:0 32px}
+.about-copy h2{font-size:clamp(22px,2.4vw,32px);line-height:2;color:#fff}
+.about-copy p{max-width:640px;color:#d9dde2}
+
+/* numbers */
+.numbers{background:var(--paper);padding:120px 56px}
+.nums{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nums>div{flex:1 1 240px;padding:40px 24px;text-align:center}
+.nums>div+div{border-left:1px solid var(--line)}
+.num{font:200 72px/1.1 Inter,sans-serif}.num small{font-size:18px;font-weight:300;margin-left:4px}
+.nums p+p{font-size:13px;color:var(--sub)}
+
+/* entrances */
+.entry{padding:140px 56px;display:flex;flex-direction:column;gap:120px}
+.row{display:flex;flex-wrap:wrap;gap:56px;align-items:center}
+.row.rev{flex-wrap:wrap-reverse;justify-content:flex-end}
+.pic{flex:1 1 520px;aspect-ratio:3/2;overflow:hidden;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover}
+.txt{flex:1 1 360px;max-width:440px;display:flex;flex-direction:column;gap:28px}
+.txt h2{font-size:28px;line-height:1.8}
+.txt p.body{font-size:14px;color:#333}
+.txt .cap{color:var(--navy)}
+
+/* solutions */
+.solutions{background:var(--paper);padding:140px 56px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:64px}
+.head h2{font-size:30px;line-height:1.8;margin-top:20px}
+.head p{max-width:440px;font-size:14px;color:#333}
+.list{border-top:1px solid var(--ink)}
+.item{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 40px;padding:36px 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative;overflow:hidden}
+.item::before{content:"";position:absolute;inset:0;background:var(--ground);transform:scaleY(0);transform-origin:bottom;transition:transform .6s cubic-bezier(.2,.7,.2,1);z-index:0}
+.item:hover::before{transform:scaleY(1)}
+.item>*{position:relative;z-index:1}
+.item .no{font:300 14px Inter,sans-serif;color:var(--navy);width:40px}
+.item .nm{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}
+.item .nm .cap{font-size:12px}
+.item .nm .min{font-size:24px}
+.item .ds{flex:2 1 360px;font-size:14px;color:#333}
+.item .ar{font:20px Inter,sans-serif;transition:transform .5s cubic-bezier(.2,.7,.2,1)}.item:hover .ar{transform:translateX(8px)}
+
+/* why */
+.why{padding:140px 56px}
+.reasons{display:flex;flex-wrap:wrap;gap:56px 64px}
+.reason{flex:1 1 460px;display:flex;gap:28px}
+.reason b{font:200 48px/1 Inter,sans-serif;color:var(--navy)}
+.reason div{flex:1;display:flex;flex-direction:column;gap:12px;padding-top:20px;position:relative}
+.reason div::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--ink);transform-origin:left}
+.reason h3{font-size:20px;line-height:1.7}
+.reason p{font-size:14px;color:#333}
+.certs{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;margin-top:64px}
+.certs span.c{width:140px;height:64px;display:flex;align-items:center;justify-content:center;background:#e6e6e2;font-size:13px;color:#444}
+
+/* school (pinned) */
+.school{position:relative;height:100vh;overflow:hidden;background:var(--night);color:#f2f2f0}
+.school .bg,.school .bright{position:absolute;inset:0}
+.school .bg img{filter:brightness(.4) saturate(.8)}
+.school .bright{clip-path:inset(38% 44% 38% 44%)}
+.school .bright img{filter:brightness(1.05)}
+.words{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;gap:.6em;font:200 clamp(56px,11vw,170px)/1 Inter,sans-serif;letter-spacing:.3em;white-space:nowrap;pointer-events:none;mix-blend-mode:difference;color:#e9e9e6}
+.school-copy{position:absolute;left:56px;right:56px;bottom:56px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px}
+.school-copy h2{font-size:26px;line-height:1.8;color:#fff}
+.school-copy p{font-size:14px;color:#c9ccd2;margin-top:16px;max-width:460px}
+
+/* products (horizontal) */
+.products{background:var(--night);color:#f2f2f0;overflow:hidden}
+.ptrack{display:flex;gap:40px;padding:140px 56px;align-items:center;width:max-content}
+.pintro{width:min(420px,80vw);display:flex;flex-direction:column;gap:24px;flex:none}
+.pintro h2{font-size:30px;line-height:1.8}
+.pcard{width:min(460px,80vw);flex:none;display:flex;flex-direction:column;gap:18px;text-decoration:none}
+.pcard .im{aspect-ratio:4/3;overflow:hidden}
+.pcard .im img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.pcard:hover .im img{transform:scale(1.06)}
+.pcard .meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;opacity:.75}
+.pcard h3{font-size:22px}
+.pcard p{font-size:14px;opacity:.85}
+.pcard .st{font:600 11px Inter,sans-serif;letter-spacing:.24em}
+
+/* news */
+.news{background:var(--paper);padding:140px 56px}
+.news .wrap{display:flex;flex-wrap:wrap;gap:48px 80px}
+.news .lead{flex:1 1 240px;display:flex;flex-direction:column;gap:20px}
+.news .lead h2{font-size:30px}
+.nlist{flex:3 1 600px;border-top:1px solid var(--ink)}
+.nrow{display:flex;flex-wrap:wrap;gap:6px 32px;padding:28px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .5s cubic-bezier(.2,.7,.2,1)}
+.nrow:hover{padding-left:12px}
+.nrow time{font-family:Inter,sans-serif;font-weight:300;width:100px}
+.nrow .k{font:600 11px/2.4 Inter,sans-serif;letter-spacing:.24em;color:var(--navy);width:96px}
+.nrow .t{flex:1 1 320px}
+
+/* recruit */
+.recruit{padding:160px 56px;display:flex;flex-wrap:wrap;gap:56px;align-items:center}
+.recruit .txt .cap{color:#555}
+.recruit-media{flex:1 1 560px;position:relative;min-height:560px}
+.rm1{position:absolute;top:0;left:0;width:72%;height:440px;overflow:hidden}
+.rm2{position:absolute;right:0;bottom:0;width:40%;aspect-ratio:1/1;border:12px solid var(--ground);overflow:hidden}
+.rm1 img,.rm2 img{width:100%;height:115%;object-fit:cover}
+
+/* contact */
+.contact{background:var(--ink);color:#f2f2f0;padding:140px 56px}
+.contact .wrap{display:flex;flex-wrap:wrap}
+.cbox{flex:1 1 460px;padding:40px 48px 40px 0;display:flex;flex-direction:column;gap:20px;text-decoration:none}
+.cbox+.cbox{padding:40px 0 40px 48px;border-left:1px solid #3a3a3a}
+.cbox .cap{color:#9aa3ae}
+.cbox h2{font-size:28px;color:#fff}
+.cbox p{font-size:14px;color:#c9ccd2}
+.big{font:200 clamp(40px,5vw,64px) Inter,sans-serif;letter-spacing:.08em;display:inline-flex;gap:20px;align-items:center}
+.big span{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.cbox:hover .big span{transform:translateX(12px)}
+
+footer{padding:80px 56px 40px;font-size:13px}
+footer .cols{display:flex;flex-wrap:wrap;gap:40px 64px}
+footer .cols>div{flex:1 1 150px;display:flex;flex-direction:column;gap:4px}
+footer .cols>div:first-child{flex:2 1 300px;gap:16px}
+footer a{text-decoration:none}
+footer .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;border-top:1px solid #cfcfcb;padding-top:24px;margin-top:56px;color:#555}
+
+@media (max-width:1100px){
+ .nums{display:grid;grid-template-columns:1fr 1fr}
+ .nums>div{border-left:0!important;border-top:0}
+ .nums>div:nth-child(even){border-left:1px solid var(--line)!important}
+ .nums>div:nth-child(n+3){border-top:1px solid var(--line)}
+ .entry,.solutions,.why,.news,.contact{padding-top:110px;padding-bottom:110px}
+ .entry{gap:96px}
+}
+@media (max-width:700px){
+ header{padding-top:16px;padding-bottom:16px}
+ .logo span{display:none}
+ .numbers{padding-top:80px;padding-bottom:80px}
+ .nums>div{padding:28px 8px}
+ .num{font-size:46px}.num small{font-size:14px}
+ .entry,.solutions,.why,.news,.contact{padding-top:88px;padding-bottom:88px}
+ .entry{gap:80px}.row{gap:32px}
+ .pic{flex-basis:100%}
+ .txt h2,.head h2,.pintro h2,.news .lead h2{font-size:23px}
+ .head{margin-bottom:40px}
+ .item{padding:28px 0;gap:10px 16px}.item .no{width:auto}
+ .item .nm .min{font-size:20px;letter-spacing:.08em}
+ .item .ds{flex-basis:100%}
+ .reason{flex-basis:100%;gap:18px}.reason b{font-size:36px}.reason h3{font-size:17px}
+ .about-copy h2{font-size:19px;letter-spacing:.06em}
+ .about-copy p{font-size:13px}
+ .words{font-size:clamp(30px,10vw,56px);letter-spacing:.18em}
+ .school-copy{bottom:32px}.school-copy h2{font-size:21px}
+ .recruit{padding-top:100px;padding-bottom:100px}
+ .recruit-media{flex-basis:100%;min-height:118vw}
+ .rm1{width:82%;height:88vw}.rm2{width:50%}
+ .cbox h2{font-size:22px}
+ .nrow time{width:auto}
+ footer .bottom{flex-direction:column}
+}
+@media (max-width:700px){
+ header,.hero,.entry,.solutions,.why,.numbers,.news,.recruit,.contact,footer{padding-left:20px;padding-right:20px}
+ nav{gap:2px 16px;font-size:11px}
+ .ptrack{flex-direction:column;align-items:stretch;width:auto;padding:100px 20px}
+ .pintro,.pcard{width:auto}
+ .cbox,.cbox+.cbox{padding:32px 0;border-left:0}
+ .scroll-hint{left:20px}
+ .school-copy{left:20px;right:20px}
+ .nums>div+div{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<div id="curtain" aria-hidden="true"><span>AIR STAGE</span></div>
+<header id="hdr">
+<a class="logo" href="#top"><strong>AIR STAGE</strong><span class="min">エアステージ株式会社</span></a>
+<nav aria-label="主要ナビゲーション">
+<a href="about.html">ABOUT</a><a href="solutions.html">SOLUTIONS</a><a href="school/index.html">SCHOOL</a><a href="products.html">PRODUCTS</a><a href="news.html">NEWS</a><a href="recruit.html">RECRUIT</a><a href="contact.html">CONTACT</a>
+</nav>
+<button class="menu-btn" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</header>
+<div id="menu" aria-hidden="true">
+<button class="close" type="button" aria-label="メニューを閉じる"></button>
+<nav aria-label="メニュー"><a href="about.html">About</a><a href="solutions.html">Solutions</a><a href="school/index.html">School</a><a href="products.html">Products</a><a href="news.html">News</a><a href="recruit.html">Recruit</a><a href="contact.html">Contact</a></nav>
+<p class="sub">エアステージ株式会社</p>
+</div>
+
+<main id="top">
+<section class="hero">
+<div class="hero-left">
+<div class="hero-copy">
+<p class="cap"><span class="line"><span>RELIABLE IT, SINCE 2004</span></span></p>
+<h1 class="min"><span class="line"><span>AIを、</span></span><span class="line"><span>仕事と暮らしの</span></span><span class="line"><span>真ん中に。</span></span></h1>
+<a class="more hero-more" href="about.html">About us <span aria-hidden="true">→</span></a>
+</div>
+</div>
+<div class="hero-media">
+<figure class="hero-fig"><div class="hero-third"><div class="scene" aria-hidden="true"><div class="sl s1"></div><div class="sl s2"></div><div class="sl s3"></div><div class="sl s4"></div><div class="sl s5"></div></div></div><figcaption class="hero-cap" aria-hidden="true"><span class="hc-n">01</span><i></i><span class="hc-t">Cityscape</span></figcaption></figure>
+<div class="hero-main"><div class="scene" aria-hidden="true"><div class="sl s1"></div><div class="sl s2"></div><div class="sl s3"></div><div class="sl s4"></div><div class="sl s5"></div></div></div>
+<div class="hero-sub"><div class="scene" aria-hidden="true"><div class="sl s1"></div><div class="sl s2"></div><div class="sl s3"></div><div class="sl s4"></div><div class="sl s5"></div></div></div>
+<p class="sr">都市の街並み、オフィス、働く人々、夜の地球の写真が順に切り替わります。</p>
+</div>
+<div class="slide-ind" aria-hidden="true"><span class="si-cur">01</span><i><b></b></i><span>05</span></div>
+<p class="cap scroll-hint">SCROLL <i></i></p>
+</section>
+
+<section class="about" id="about">
+<div class="about-media"><img class="fill" src="img/about.jpg" alt=""></div>
+<div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="about-copy">
+<p class="cap" style="color:#c9ccd2">ABOUT</p>
+<h2 class="min"><span class="line"><span>分断しない。押し付けない。</span></span><span class="line"><span>ITの全体に、責任を持つ。</span></span></h2>
+<p>インフラ、開発、AI、セキュリティ。2004年の創業以来、私たちは企業の重要なシステムを、領域の壁をつくらずに支えてきました。その技術と姿勢を、いまは個人の学びと暮らしにも届けています。</p>
+<a class="more" href="about.html" style="align-self:center">Company <span aria-hidden="true">→</span></a>
+</div>
+</section>
+
+<section class="numbers">
+<div class="wrap nums">
+<div><p class="num"><span class="count" data-to="22">22</span><small>years</small></p><p>創業からの歩み</p></div>
+<div><p class="num"><span class="count" data-to="45">45</span><small>members</small></p><p>専門性を持つチーム</p></div>
+<div><p class="num"><span class="count" data-to="80">80</span><small>%+</small></p><p>有資格者の割合</p></div>
+<div><p class="num"><span class="count" data-to="100">100</span><small>%</small></p><p>お取引先のリピート率</p></div>
+</div>
+</section>
+
+<section class="entry">
+<div class="row">
+<div class="pic"><img src="img/business.jpg" alt="会議でディスカッションするエンジニアたち"></div>
+<div class="txt">
+<p class="cap">01 — FOR BUSINESS</p>
+<h2 class="min"><span class="line"><span>企業のITを、</span></span><span class="line"><span>一社で支えきる。</span></span></h2>
+<p class="body">インフラ・システム開発・AIインテグレーション・SOC。四つの領域を横断して、設計から運用、障害対応まで責任を持ちます。</p>
+<a class="more" href="solutions.html">Solutions <span aria-hidden="true">→</span></a>
+</div>
+</div>
+<div class="row rev">
+<div class="txt">
+<p class="cap">02 — FOR PERSONAL</p>
+<h2 class="min"><span class="line"><span>学びと暮らしに、</span></span><span class="line"><span>テクノロジーの手触りを。</span></span></h2>
+<p class="body">現役エンジニアが教えるAIスクールと、家族の毎日をつなぐ「かぞくのひろば」をはじめとした自社サービスを展開しています。</p>
+<a class="more" href="products.html">Products <span aria-hidden="true">→</span></a>
+</div>
+<div class="pic"><img src="img/personal.jpg" alt="手を差し伸べ合う二人の手"></div>
+</div>
+</section>
+
+<section class="solutions" id="solutions">
+<div class="wrap">
+<div class="head"><div><p class="cap">SOLUTIONS</p><h2 class="min">基盤から、AIと守りまで。</h2></div><p>四つの事業を分断せずに提供することで、複数のベンダーを調整する負担と、障害時の責任の押し付け合いをなくします。</p></div>
+<div class="list" id="sol"></div>
+</div>
+</section>
+
+<section class="why">
+<div class="wrap">
+<div class="head"><div><p class="cap">WHY AIR STAGE</p><h2 class="min">選ばれ続ける、四つの理由。</h2></div></div>
+<div class="reasons" id="rsn"></div>
+<div class="certs"><p class="cap" style="font-size:12px">CERTIFICATIONS</p><span class="c">ISO/IEC 27001</span><span class="c">DX認定</span><span class="c">SECURITY ACTION</span></div>
+</div>
+</section>
+
+<section class="school" id="school">
+<div class="bg"><img class="fill" src="img/school_bg.jpg" alt=""></div>
+<div class="bright" aria-hidden="true"><img class="fill" src="img/school_bg.jpg" alt=""></div>
+<p class="words" aria-hidden="true"><span class="w1">AI</span><span class="w2">SCHOOL</span></p>
+<div class="school-copy">
+<div><h2 class="min">AIを、部下として<br>使いこなす力を。</h2><p>AIを実務で使い倒すエンジニアが、そのノウハウを教える個人向けスクール。</p></div>
+<a class="more" href="school/index.html">[スクール名] <span aria-hidden="true">↗</span></a>
+</div>
+</section>
+
+<section class="products" id="products">
+<div class="ptrack">
+<div class="pintro"><p class="cap" style="color:#9aa3ae">PRODUCTS</p><h2 class="min">暮らしに届く、<br>自社サービス。</h2><p style="font-size:14px;opacity:.85">AIとクラウドの技術を、毎日の暮らしで使えるかたちに。</p><a class="more" href="products.html">All products <span aria-hidden="true">→</span></a></div>
+<div id="prd" style="display:contents"></div>
+</div>
+</section>
+
+<section class="news" id="news">
+<div class="wrap">
+<div class="lead"><p class="cap">NEWS</p><h2 class="min">お知らせ</h2><a class="more" href="news.html">View all <span aria-hidden="true">→</span></a></div>
+<div class="nlist" id="nws"></div>
+</div>
+</section>
+
+<section class="recruit" id="recruit">
+<div class="txt">
+<p class="cap">RECRUIT</p>
+<h2 class="min" style="font-size:30px"><span class="line"><span>AIと働く時代の、</span></span><span class="line"><span>インフラをつくる。</span></span></h2>
+<p class="body">設計も調査もコードもAIと進め、人は判断と責任に集中する。インフラ・クラウド・AI・SOC・開発の領域で、自分で考え、提案できるエンジニアを募集しています。</p>
+<a class="more" href="recruit.html">Careers <span aria-hidden="true">→</span></a>
+</div>
+<div class="recruit-media">
+<div class="rm1"><img src="img/recruit.jpg" alt="オフィスで打ち合わせをするメンバー"></div>
+<div class="rm2"><img src="img/recruit_sub.jpg" alt="窓際の明るいワークスペース"></div>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<div class="wrap">
+<a class="cbox" href="contact.html"><p class="cap">CONTACT — BUSINESS</p><h2 class="min">法人のお客様</h2><p>要件が固まっていない段階でも、お気軽にご相談ください。担当者よりご連絡します。</p><span class="big">Contact <span aria-hidden="true">→</span></span></a>
+<div class="cbox"><p class="cap">SUPPORT — PERSONAL</p><h2 class="min">個人のお客様</h2><p>AIスクール・各サービスについては、それぞれのサイトの窓口からお問い合わせください。</p><div style="display:flex;flex-wrap:wrap;gap:8px 32px"><a class="more" href="school/index.html">AI School <span aria-hidden="true">↗</span></a><a class="more" href="https://family-hiroba.com/" target="_blank" rel="noopener">かぞくのひろば <span aria-hidden="true">↗</span></a></div></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<div class="cols">
+<div><strong style="font:700 20px Inter,sans-serif;letter-spacing:.28em">AIR STAGE</strong><p style="color:#333">エアステージ株式会社<br>〒169-0075 東京都新宿区高田馬場2丁目14-5<br>第1いさみやビル5F</p></div>
+<div><p class="cap" style="font-size:11px;margin-bottom:8px">COMPANY</p><a href="about.html">私たちについて</a><a href="company.html">会社概要</a><a href="news.html">お知らせ</a><a href="recruit.html">採用情報</a></div>
+<div><p class="cap" style="font-size:11px;margin-bottom:8px">BUSINESS</p><a href="solutions.html">法人向けソリューション</a><a href="school/index.html">AIスクール</a><a href="products.html">プロダクト</a></div>
+<div><p class="cap" style="font-size:11px;margin-bottom:8px">POLICY</p><a href="security-policy.html">情報セキュリティ方針</a><a href="privacy.html">個人情報の取扱い</a><a href="dx.html">DX推進の取り組み</a></div>
+</div>
+<div class="bottom"><p style="font-family:Inter,sans-serif;letter-spacing:.1em">© AIR STAGE CO., LTD.</p><a href="#top" class="cap" style="font-size:11px">PAGE TOP ↑</a></div>
+</div>
+</footer>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/lenis.min.js"></script>
+<script>
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+addEventListener('beforeunload', () => window.scrollTo(0, 0));
+</script>
+<script>
+{
+  const hero = document.querySelector('.hero');
+  const fig = hero.querySelector('.hero-fig'), more = hero.querySelector('.hero-more');
+  // PC: the lower-left photo fills the space under the copy, never covering it
+  const fitFig = () => {
+    if (innerWidth <= 1100) { Object.assign(fig.style, { top: '', bottom: '', height: '' }); hero.style.minHeight = ''; return; }
+    const copyBottom = more.offsetTop + more.offsetHeight;          // hero coords, ignores transforms
+    const top = copyBottom + 44, h = Math.max(220, innerHeight - top);   // from under the copy down to the fold
+    Object.assign(fig.style, { top: top + 'px', bottom: 'auto', height: h + 'px' });
+    hero.style.minHeight = Math.max(innerHeight, top + h) + 'px';
+  };
+  const lay = () => {
+    fitFig();
+    const off = el => { const f = el.closest('.hero-fig'); return f && window.gsap ? gsap.getProperty(f, 'y') : 0; };
+    const box = el => { const r = el.getBoundingClientRect(), y = off(el); return { left: r.left, right: r.right, top: r.top - y, bottom: r.bottom - y, width: r.width, height: r.height }; };
+    const scs = [...hero.querySelectorAll('.scene')], rs = scs.map(sc => box(sc.parentElement));
+    const hr = { left: Math.min(...rs.map(r => r.left)), top: Math.min(...rs.map(r => r.top)) };
+    hr.width = Math.max(...rs.map(r => r.right)) - hr.left; hr.height = Math.max(...rs.map(r => r.bottom)) - hr.top;
+    scs.forEach(sc => {
+      const r = box(sc.parentElement);
+      Object.assign(sc.style, { left: (hr.left - r.left) + 'px', top: (hr.top - r.top) + 'px', width: hr.width + 'px', height: hr.height + 'px',
+        transformOrigin: (r.left - hr.left + r.width / 2) + 'px ' + (r.top - hr.top + r.height / 2) + 'px' });
+    });
+  };
+  window.__layScenes = lay;
+  lay(); addEventListener('resize', lay); addEventListener('load', lay);
+}
+</script>
+<script>
+{
+const solutions = [
+  ['01','INFRASTRUCTURE','インフラ','クラウド・オンプレミス・ネットワーク・Microsoft 365。上流設計から構築、運用・保守までを一貫して担います。'],
+  ['02','DEVELOPMENT','システム開発','業務システム、Web、モバイル、AI組み込み型アプリケーションを、要件整理から保守まで。'],
+  ['03','AI INTEGRATION','AIインテグレーション','生成AI・RAG・AIエージェントを、PoCで終わらせず業務プロセスに組み込みます。'],
+  ['04','SECURITY OPERATION CENTER','SOC運用','ログ監視、相関分析、初動対応から復旧まで。事業を止めないセキュリティ運用を。']
+];
+const reasons = [
+  ['01','20年を超える、長期のパートナーシップ','構築で関係を終えず、システムのライフサイクル全体に伴走。大手企業のお客様との信頼が、私たちの土台です。'],
+  ['02','有資格者80%超の、技術者集団','国家資格や上位クラウド資格を持つエンジニアが設計を担い、大企業の厳格な要件に応えます。'],
+  ['03','四つの領域を横断する、ワンストップ体制','ベンダー間の壁をなくし、障害時も全体を見渡して原因の特定から復旧まで動きます。'],
+  ['04','自社サービスで、技術を実証','AIを使った自社プロダクトを開発・運用し、そこで得た知見をお客様のプロジェクトに還元しています。']
+];
+const products = [
+  ['img/prod_family.jpg','夕暮れの海辺に並ぶ家族','NOW AVAILABLE','個人向け','かぞくのひろば','伝言板・写真・祖父母の見守りまで。家族の連絡を、ひとつのアプリに。'],
+  ['img/prod_2.jpg','電子回路基板のクローズアップ','COMING SOON','[対象]','[サービス名]','[サービスの説明が入ります]'],
+  ['img/prod_3.jpg','夜の地球と都市の光','COMING SOON','[対象]','[サービス名]','[サービスの説明が入ります]']
+];
+const news = [
+  ['2026.11.05','NEWS','経済産業省「DX認定事業者」の認定を取得しました。'],
+  ['2026.07.10','NEWS','ISO/IEC 27001（ISMS）認証を取得しました。'],
+  ['[日付]','PRODUCT','[新サービスのリリース情報]'],
+  ['[日付]','SCHOOL','[AIスクール開講のお知らせ]']
+];
+document.getElementById('sol').innerHTML = solutions.map(s => `<a class="item" href="solutions-${['infrastructure','development','ai-integration','soc'][+s[0]-1]}.html"><span class="no">${s[0]}</span><span class="nm"><span class="cap">${s[1]}</span><span class="min">${s[2]}</span></span><span class="ds">${s[3]}</span><span class="ar" aria-hidden="true">→</span></a>`).join('');
+document.getElementById('rsn').innerHTML = reasons.map(r => `<div class="reason"><b>${r[0]}</b><div><h3 class="min">${r[1]}</h3><p>${r[2]}</p></div></div>`).join('');
+document.getElementById('prd').outerHTML = products.map(p => `<a class="pcard" href="${p[4]==='かぞくのひろば'?'products-family-hiroba.html':'products.html'}"><div class="im"><img src="${p[0]}" alt="${p[1]}"></div><div class="meta"><span class="st">${p[2]}</span><span>${p[3]}</span></div><h3 class="min">${p[4]}</h3><p>${p[5]}</p></a>`).join('');
+document.getElementById('nws').innerHTML = news.map(n => `<a class="nrow" href="news-detail.html"><time>${n[0]}</time><span class="k">${n[1]}</span><span class="t">${n[2]}</span></a>`).join('');
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash.includes('motion');
+const hdr = document.getElementById('hdr');
+
+if (!reduce && window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  const ease = 'expo.out';
+
+  // smooth inertia scroll
+  let lenis = null;
+  window.scrollTo(0, 0);
+  if (window.Lenis) {
+    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+    lenis.scrollTo(0, { immediate: true, force: true });
+    window.__lenis = lenis;
+    const toTop = () => { window.scrollTo(0, 0); lenis.scrollTo(0, { immediate: true, force: true }); };
+    addEventListener('load', () => { toTop(); requestAnimationFrame(toTop); });
+    addEventListener('pageshow', toTop);
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      const el = id === '#top' ? 0 : document.querySelector(id);
+      if (el !== null) { e.preventDefault(); lenis.scrollTo(el, { duration: 1.6, offset: 0 }); }
+    }));
+  }
+
+  // header: hide on scroll down, show on scroll up, colour by section
+  let lastY = 0;
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => {
+    const y = self.scroll();
+    hdr.classList.toggle('solid', y > 60);
+    hdr.classList.toggle('hide', y > lastY && y > 300);
+    lastY = y;
+  }});
+  document.querySelectorAll('.about,.school,.products,.contact').forEach(sec => ScrollTrigger.create({
+    trigger: sec, start: 'top 40px', end: 'bottom 40px', toggleClass: { targets: hdr, className: 'dark' }
+  }));
+
+  // opening
+  const intro = gsap.timeline({ defaults: { ease, duration: 1.6 } });
+  intro.from('.hero-main', { clipPath: 'inset(50% 0% 50% 0%)', duration: 1.8, ease: 'expo.inOut' })
+       .from('.hero .s1', { scale: 1.35, duration: 2.6 }, '<')
+       .from('.hero .line>span', { yPercent: 110, stagger: 0.12 }, '-=1.6')
+       .from('.hero-sub', { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.2')
+       .from('.hero-third', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.4')
+       .from('.hero-more,.scroll-hint,.slide-ind,.hero-cap', { y: 24, autoAlpha: 0, stagger: 0.1, duration: 1.2 }, '-=1.2');
+
+  // hero parallax (smoothed with scrub)
+  // the shared photo drifts as one piece behind all three windows
+  // the right window looks through a closer "lens": zoomed in, and drifts the other way
+  gsap.set('.hero-sub .scene', { scale: 1.28 });
+  gsap.to('.hero-main .scene, .hero-third .scene', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.2 } });
+  // the left card rises faster than the rest
+  gsap.to('.hero-fig', { y: () => -0.35 * innerHeight, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true } });
+  gsap.to('.hero-sub .scene', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 } });
+  ScrollTrigger.addEventListener('refreshInit', () => window.__layScenes && window.__layScenes());
+
+  // slideshow: one wipe sweeps across all three windows at once
+  {
+    const scenes = [...document.querySelectorAll('.hero .scene')];
+    const N = 5, HOLD = 5.5, cur = document.querySelector('.si-cur'), bar = document.querySelector('.slide-ind b');
+    const wipes = ['inset(0% 0% 0% 100%)', 'inset(100% 0% 0% 0%)', 'inset(0% 50% 0% 50%)', 'inset(0% 100% 0% 0%)', 'inset(50% 0% 50% 0%)'];
+    const names = ['Cityscape', 'Workplace', 'Office', 'Network', 'Team'];
+    const cap = document.querySelector('.hero-cap'), capN = cap.querySelector('.hc-n'), capT = cap.querySelector('.hc-t');
+    let i = 0, k = 0;
+    const slidesAt = n => scenes.map(s => s.children[n]);
+    const drift = n => gsap.to(slidesAt(n), { scale: 1.06, duration: HOLD + 2, ease: 'none', overwrite: 'auto' });
+    const tick = () => gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: HOLD, ease: 'none' });
+    const next = () => {
+      const n = (i + 1) % N, inc = slidesAt(n), out = slidesAt(i);
+      gsap.set(out, { zIndex: 1 });
+      gsap.set(inc, { visibility: 'visible', zIndex: 2 });
+      gsap.timeline({ onComplete: () => { gsap.set(out, { visibility: 'hidden', zIndex: 0, scale: 1 }); } })
+        // left -> centre -> right, 0.15s apart, so each window turns on its own
+        .fromTo(inc, { clipPath: wipes[k++ % wipes.length], scale: 1.22 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.9, ease: 'expo.inOut', stagger: 0.15 })
+        .to(out, { scale: 1.14, duration: 1.9, ease: 'expo.inOut', overwrite: 'auto', stagger: 0.15 }, 0);
+      gsap.delayedCall(2.2, () => drift(n));
+      i = n; if (cur) cur.textContent = String(n + 1).padStart(2, '0');
+      gsap.timeline().to(cap, { autoAlpha: 0, x: -8, duration: 0.4, ease: 'power2.in' })
+        .add(() => { capN.textContent = String(n + 1).padStart(2, '0'); capT.textContent = names[n]; })
+        .fromTo(cap, { autoAlpha: 0, x: 12 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'power3.out' }, 0.9);
+      tick(); gsap.delayedCall(HOLD + 1.9, next);
+    };
+    gsap.delayedCall(2.6, () => { drift(0); tick(); gsap.delayedCall(HOLD, next); });
+  }
+  gsap.to('.hero-copy', { y: -120, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: '80% top', scrub: 1 } });
+
+  // about: pinned, image opens from a thin vertical window
+  const ab = gsap.timeline({ scrollTrigger: { trigger: '.about', start: 'top top', end: '+=180%', pin: true, scrub: 1.2 } });
+  ab.fromTo('.about-media', { clipPath: 'inset(0% 47% 0% 47%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.inOut', duration: 1 })
+    .from('.about-media img', { scale: 1.5, ease: 'power2.out', duration: 1.4 }, 0)
+    .from('.bars i', { scaleY: 0, transformOrigin: 'top', stagger: 0.04, duration: 0.5, ease: 'power2.out' }, 0.5)
+    .from('.about-copy .cap', { autoAlpha: 0, y: 20, duration: 0.4 }, 0.8)
+    .from('.about-copy .line>span', { yPercent: 110, stagger: 0.12, duration: 0.6, ease: 'power3.out' }, 0.85)
+    .from('.about-copy p:not(.cap), .about-copy .more', { autoAlpha: 0, y: 30, stagger: 0.1, duration: 0.5 }, 1.1)
+    .to({}, { duration: 0.4 });
+
+  // count up
+  document.querySelectorAll('.count').forEach(el => {
+    const to = +el.dataset.to, o = { v: 0 };
+    gsap.to(o, { v: to, duration: 2.2, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => el.textContent = Math.round(o.v) });
+  });
+  gsap.from('.nums>div', { y: 40, autoAlpha: 0, stagger: 0.12, duration: 1.4, ease, scrollTrigger: { trigger: '.nums', start: 'top 85%' } });
+
+  // entrance pictures: curtain reveal + slow zoom
+  document.querySelectorAll('.pic').forEach(pic => {
+    gsap.fromTo(pic, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: pic, start: 'top 80%' } });
+    gsap.fromTo(pic.querySelector('img'), { scale: 1.35, yPercent: -6 }, { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: pic, start: 'top bottom', end: 'bottom top', scrub: 1.2 } });
+  });
+
+  // text blocks: masked line reveal + fade
+  document.querySelectorAll('.txt').forEach(t => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: t, start: 'top 80%' }, defaults: { ease, duration: 1.4 } });
+    tl.from(t.querySelectorAll('.cap'), { autoAlpha: 0, x: -20 })
+      .from(t.querySelectorAll('.line>span'), { yPercent: 110, stagger: 0.12 }, '-=1.2')
+      .from(t.querySelectorAll('.body,.more'), { autoAlpha: 0, y: 24, stagger: 0.1 }, '-=1.1');
+  });
+  document.querySelectorAll('.head').forEach(h => gsap.from(h.children, { autoAlpha: 0, y: 40, stagger: 0.12, duration: 1.4, ease, scrollTrigger: { trigger: h, start: 'top 85%' } }));
+
+  // lists
+  gsap.from('.item', { autoAlpha: 0, y: 50, stagger: 0.1, duration: 1.3, ease, scrollTrigger: { trigger: '.list', start: 'top 80%' } });
+  gsap.from('.reason', { autoAlpha: 0, y: 50, stagger: 0.12, duration: 1.3, ease, scrollTrigger: { trigger: '.reasons', start: 'top 80%' } });
+  gsap.from('.certs > *', { autoAlpha: 0, y: 20, stagger: 0.08, duration: 1, ease, scrollTrigger: { trigger: '.certs', start: 'top 90%' } });
+  gsap.from('.nrow', { autoAlpha: 0, y: 40, stagger: 0.1, duration: 1.2, ease, scrollTrigger: { trigger: '.nlist', start: 'top 80%' } });
+
+  // school: pinned; words drift apart, a bright window travels across the dark photo
+  const sc = gsap.timeline({ scrollTrigger: { trigger: '.school', start: 'top top', end: '+=220%', pin: true, scrub: 1.2 } });
+  sc.from('.school .bg img', { scale: 1.35, ease: 'none', duration: 3 }, 0)
+    .fromTo('.school .bright', { clipPath: 'inset(40% 80% 40% 6%)' }, { clipPath: 'inset(36% 42% 36% 42%)', ease: 'power2.inOut', duration: 1.4 }, 0)
+    .fromTo('.w1', { xPercent: -60, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 1.3 }, 0)
+    .fromTo('.w2', { xPercent: 60, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 1.3 }, 0)
+    .to('.school .bright', { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.inOut', duration: 1.2 }, 1.7)
+    .to('.words', { letterSpacing: '.6em', autoAlpha: 0.15, ease: 'power2.in', duration: 1.2 }, 1.7)
+    .from('.school-copy > *', { autoAlpha: 0, y: 40, stagger: 0.15, duration: 0.8, ease: 'power3.out' }, 2.3)
+    .to({}, { duration: 0.4 });
+
+  // products: horizontal gallery on wide screens
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 701px)', () => {
+    const track = document.querySelector('.ptrack');
+    const dist = () => track.scrollWidth - innerWidth;
+    gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.products', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1.2, invalidateOnRefresh: true } });
+    gsap.utils.toArray('.pcard .im img').forEach(img => gsap.fromTo(img, { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.products', start: 'top top', end: () => '+=' + dist(), scrub: 1.2 } }));
+  });
+
+  // products section melts from dark to light as news arrives
+  gsap.fromTo('.news', { backgroundColor: '#0c0d10', color: '#f2f2f0' }, { backgroundColor: '#ffffff', color: '#111111', ease: 'none', scrollTrigger: { trigger: '.news', start: 'top bottom', end: 'top 30%', scrub: true } });
+
+  // recruit parallax
+  gsap.fromTo('.rm1', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'expo.inOut', scrollTrigger: { trigger: '.recruit', start: 'top 70%' } });
+  gsap.to('.rm1 img', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.recruit', start: 'top bottom', end: 'bottom top', scrub: 1.2 } });
+  gsap.fromTo('.rm2', { yPercent: 40 }, { yPercent: -30, ease: 'none', scrollTrigger: { trigger: '.recruit', start: 'top bottom', end: 'bottom top', scrub: 1.5 } });
+
+  // contact rises
+  gsap.from('.cbox', { autoAlpha: 0, y: 80, stagger: 0.15, duration: 1.5, ease, scrollTrigger: { trigger: '.contact', start: 'top 75%' } });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+
+  // leaving for a lower page: the same curtain the lower pages lift on arrival
+  const curtain = document.getElementById('curtain');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const href = a.getAttribute('href');
+    if (href.startsWith('#') || /^(https?:|mailto:|tel:)/.test(href)) return;
+    e.preventDefault();
+    gsap.timeline({ onComplete: () => { location.href = href; } })
+      .to(curtain, { clipPath: 'inset(0% 0% 0% 0%)', duration: .75, ease: 'expo.inOut' })
+      .fromTo(curtain.querySelector('span'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4 }, '-=.35');
+  });
+  addEventListener('pageshow', e => { if (e.persisted) gsap.set(curtain, { clipPath: 'inset(100% 0% 0% 0%)' }); });
+}
+}
+</script>
+<script>
+{
+  const menu = document.getElementById('menu'), btn = document.querySelector('.menu-btn');
+  const set = open => {
+    menu.classList.toggle('open', open);
+    menu.setAttribute('aria-hidden', String(!open));
+    btn.setAttribute('aria-expanded', String(open));
+    if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) menu.querySelector('nav a').focus(); else btn.focus({ preventScroll: true });
+  };
+  btn.addEventListener('click', () => set(true));
+  menu.querySelector('.close').addEventListener('click', () => set(false));
+  menu.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => set(false), true));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) set(false); });
+}
+</script>
+</body>
+</html>
