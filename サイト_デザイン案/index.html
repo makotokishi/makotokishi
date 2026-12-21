@@ -66,7 +66,7 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 @media (max-width:1100px){.slide-ind{display:none}}
 /* hero */
 .hero{position:relative;min-height:100vh;padding:0 56px;overflow:hidden}
-.hero-left{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;width:min(380px,calc(35.5vw - 88px))}
+.hero-left{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column;width:calc(35.5vw - 88px)}
 .hero-copy{padding-top:max(130px,16vh);max-width:380px;display:flex;flex-direction:column;gap:28px}
 .hero h1{font-size:clamp(28px,2.8vw,40px);line-height:1.9;letter-spacing:.18em}
 .hero-media{position:absolute;inset:0;pointer-events:none}
@@ -91,7 +91,8 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 @media (min-width:1101px){
  /* compact copy up top; the lower-left photo starts right under it and runs past the fold */
  .hero-copy{padding-top:max(96px,13vh);gap:20px}
- .hero h1{font-size:clamp(24px,2.2vw,32px);line-height:1.8}
+ .hero-copy{max-width:none}
+ .hero h1{font-size:clamp(16px,calc((35.5vw - 88px) / 18.4),30px);line-height:1.8;white-space:nowrap}
  /* caption runs vertically beside the photo, bottom-aligned */
  .hero-cap{left:calc(100% + 30px);top:auto;bottom:0;padding:0;background:none;writing-mode:vertical-rl;gap:14px}
  .hero-cap i{width:1px;height:28px}
@@ -99,6 +100,7 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 @media (max-width:1100px){
  .hero{height:auto;min-height:0;padding-bottom:64px}
  .hero-copy{padding-top:136px;max-width:560px}
+ .hero h1{font-size:min(calc((100vw - 112px) / 18.4),30px);white-space:nowrap}
  .hero-left{position:static;min-height:0;width:auto}
  .hero-media{position:relative;inset:auto;height:min(118vw,880px);margin:56px -56px 0}
  .hero-main{left:20%;width:62%}
@@ -269,6 +271,7 @@ footer .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16p
  footer .bottom{flex-direction:column}
 }
 @media (max-width:700px){
+ .hero h1{font-size:calc((100vw - 40px) / 18.4)}
  header,.hero,.entry,.solutions,.why,.numbers,.news,.recruit,.contact,footer{padding-left:20px;padding-right:20px}
  nav{gap:2px 16px;font-size:11px}
  .ptrack{flex-direction:column;align-items:stretch;width:auto;padding:100px 20px}
@@ -300,7 +303,7 @@ footer .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16p
 <div class="hero-left">
 <div class="hero-copy">
 <p class="cap"><span class="line"><span>RELIABLE IT, SINCE 2004</span></span></p>
-<h1 class="min"><span class="line"><span>AIを、</span></span><span class="line"><span>仕事と暮らしの</span></span><span class="line"><span>真ん中に。</span></span></h1>
+<h1 class="min"><span class="line"><span>AIを、仕事と暮らしの真ん中に。</span></span></h1>
 <a class="more hero-more" href="about.html">About us <span aria-hidden="true">→</span></a>
 </div>
 </div>
