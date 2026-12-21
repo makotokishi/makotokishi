@@ -73,6 +73,10 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
 .hero-main{left:35.5vw;width:29.5vw;top:0;bottom:0;z-index:1}
 /* right: overlaps the column, bleeds off the right edge */
 .hero-sub{left:48vw;right:0;top:31%;height:38%;z-index:2}
+/* separate the windows: ground-colour frame + soft depth, right window in a cool mono tone */
+.hero-sub,.hero-left .hero-third{box-shadow:0 0 0 12px var(--ground),0 40px 70px -40px rgba(0,0,0,.45)}
+.hero-sub .scene{filter:grayscale(1) contrast(1.08) brightness(1.04)}
+.hero-sub::after{content:"";position:absolute;inset:0;background:#1d3a66;mix-blend-mode:multiply;opacity:.32;pointer-events:none;z-index:1}
 /* left: lower left, bleeds off the left edge */
 .hero-left .hero-third{position:relative;overflow:hidden;margin:48px 0 6vh -56px;width:25vw;flex:1 1 auto;min-height:220px;max-height:46vh}
 .hero .scroll-hint{left:auto;right:56px;z-index:3}
@@ -83,6 +87,7 @@ nav a:hover::after,nav a.on::after{transform:scaleX(1);transform-origin:left}
  .hero-media{position:relative;inset:auto;height:min(118vw,880px);margin:56px -56px 0}
  .hero-main{left:27%;width:44%}
  .hero-sub{left:50%;top:14%;height:30%}
+ .hero-sub,.hero-left .hero-third{box-shadow:0 0 0 8px var(--ground),0 30px 50px -30px rgba(0,0,0,.45)}
  .hero-left .hero-third{position:absolute;z-index:3;left:0;bottom:calc(64px + min(118vw,880px)*.1);width:40%;height:min(34vw,250px);min-height:0;max-height:none;margin:0}
  .hero .scroll-hint{display:none}
 }
@@ -445,7 +450,8 @@ addEventListener('beforeunload', () => window.scrollTo(0, 0));
     hr.width = Math.max(...rs.map(r => r.right)) - hr.left; hr.height = Math.max(...rs.map(r => r.bottom)) - hr.top;
     scs.forEach(sc => {
       const r = sc.parentElement.getBoundingClientRect();
-      Object.assign(sc.style, { left: (hr.left - r.left) + 'px', top: (hr.top - r.top) + 'px', width: hr.width + 'px', height: hr.height + 'px' });
+      Object.assign(sc.style, { left: (hr.left - r.left) + 'px', top: (hr.top - r.top) + 'px', width: hr.width + 'px', height: hr.height + 'px',
+        transformOrigin: (r.left - hr.left + r.width / 2) + 'px ' + (r.top - hr.top + r.height / 2) + 'px' });
     });
   };
   window.__layScenes = lay;
@@ -526,13 +532,16 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
   intro.from('.hero-main', { clipPath: 'inset(50% 0% 50% 0%)', duration: 1.8, ease: 'expo.inOut' })
        .from('.hero .s1', { scale: 1.35, duration: 2.6 }, '<')
        .from('.hero .line>span', { yPercent: 110, stagger: 0.12 }, '-=1.6')
-       .from('.hero-sub', { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.6, ease: 'expo.inOut' }, '-=1.2')
-       .from('.hero-third', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.6, ease: 'expo.inOut' }, '-=1.4')
+       .from('.hero-sub', { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.2')
+       .from('.hero-third', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, '-=1.4')
        .from('.hero-lead,.hero-more,.scroll-hint,.slide-ind', { y: 24, autoAlpha: 0, stagger: 0.1, duration: 1.2 }, '-=1.2');
 
   // hero parallax (smoothed with scrub)
   // the shared photo drifts as one piece behind all three windows
-  gsap.to('.hero .scene', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.2 } });
+  // the right window looks through a closer "lens": zoomed in, and drifts the other way
+  gsap.set('.hero-sub .scene', { scale: 1.28 });
+  gsap.to('.hero-main .scene, .hero-third .scene', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.2 } });
+  gsap.to('.hero-sub .scene', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 } });
   ScrollTrigger.addEventListener('refreshInit', () => window.__layScenes && window.__layScenes());
 
   // slideshow: one wipe sweeps across all three windows at once
@@ -549,9 +558,10 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
       gsap.set(out, { zIndex: 1 });
       gsap.set(inc, { visibility: 'visible', zIndex: 2 });
       gsap.timeline({ onComplete: () => { gsap.set(out, { visibility: 'hidden', zIndex: 0, scale: 1 }); } })
-        .fromTo(inc, { clipPath: wipes[k++ % wipes.length], scale: 1.22 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.9, ease: 'expo.inOut' })
-        .to(out, { scale: 1.14, duration: 1.9, ease: 'expo.inOut', overwrite: 'auto' }, 0);
-      gsap.delayedCall(1.9, () => drift(n));
+        // left -> centre -> right, 0.15s apart, so each window turns on its own
+        .fromTo(inc, { clipPath: wipes[k++ % wipes.length], scale: 1.22 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.9, ease: 'expo.inOut', stagger: 0.15 })
+        .to(out, { scale: 1.14, duration: 1.9, ease: 'expo.inOut', overwrite: 'auto', stagger: 0.15 }, 0);
+      gsap.delayedCall(2.2, () => drift(n));
       i = n; if (cur) cur.textContent = String(n + 1).padStart(2, '0');
       tick(); gsap.delayedCall(HOLD + 1.9, next);
     };
