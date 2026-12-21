@@ -69,7 +69,7 @@ def crumbs(*items):
     return f'<nav aria-label="パンくずリスト" data-i><ol class="crumbs">{li}</ol></nav>'
 
 def hero(cap, h1parts, lead, crumb, vlabel='', extra=''):
-    fs = min(84, (300 + 90 * len(h1parts)) / (0.72 * max(len(vlabel), 1)))   # keep the label inside the hero
+    fs = min(84, (250 + 90 * len(h1parts)) / (0.8 * max(len(vlabel), 1)))   # keep the label inside the hero
     v = f'<p class="vlabel" aria-hidden="true" style="font-size:min(5.4vw,{fs:.0f}px)">{vlabel}</p>' if vlabel else ''
     return f'''<section class="ph">
 <div class="wrap">

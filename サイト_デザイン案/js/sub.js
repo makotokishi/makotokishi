@@ -135,7 +135,7 @@ if (curtain) intro.to(curtain, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.1
 const ph = document.querySelector('.ph, .article, .done');
 if (ph) {
   intro.from(ph.querySelectorAll('.line>span'), { yPercent: 115, stagger: 0.1, duration: 1.5 }, '-=.55')
-       .from(ph.querySelectorAll('[data-i]'), { autoAlpha: 0, y: 26, stagger: 0.08, clearProps: 'all' }, '-=1.2');
+       .from(ph.querySelectorAll('[data-i]'), { autoAlpha: 0, y: 26, stagger: 0.08, clearProps: 'opacity,visibility,transform' }, '-=1.2');
   const vl = ph.querySelector('.vlabel');
   if (vl) intro.from(vl, { x: 80, autoAlpha: 0, duration: 2 }, '<');
   const im = ph.querySelector('.im, .thumb');
