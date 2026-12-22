@@ -469,7 +469,7 @@ addEventListener('beforeunload', () => window.scrollTo(0, 0));
   const fitFig = () => {
     if (innerWidth <= 1100) { Object.assign(fig.style, { top: '', bottom: '', height: '' }); hero.style.minHeight = ''; return; }
     const copyBottom = more.offsetTop + more.offsetHeight;          // hero coords, ignores transforms
-    const top = copyBottom + 44, h = Math.max(220, innerHeight - top);   // from under the copy down to the fold
+    const top = copyBottom + 36, h = Math.max(220, innerHeight - top - Math.max(44, innerHeight * .07));   // from under the copy, floating above the fold
     Object.assign(fig.style, { top: top + 'px', bottom: 'auto', height: h + 'px' });
     hero.style.minHeight = Math.max(innerHeight, top + h) + 'px';
   };
