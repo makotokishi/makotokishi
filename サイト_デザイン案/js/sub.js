@@ -90,6 +90,7 @@ document.querySelectorAll('form[data-flow]').forEach(form => {
 
 /* ---------- page curtain: leave ---------- */
 const go = href => {
+  if (/(^|\/)index\.html/.test(href)) { try { sessionStorage.setItem('as-return', '1'); } catch (e) {} }
   if (!hasGsap || reduce || !curtain) { location.href = href; return; }
   curtain.style.visibility = 'visible';
   gsap.timeline({ onComplete: () => { location.href = href; } })

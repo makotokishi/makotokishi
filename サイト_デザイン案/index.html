@@ -29,9 +29,9 @@ p,h1,h2,h3{margin:0}
 #curtain span{opacity:0}
 /* header */
 header{position:fixed;inset:0 0 auto;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding:24px 56px;transition:transform .6s cubic-bezier(.2,.7,.2,1),background .5s,color .5s}
-header.solid{background:rgba(242,242,240,.92);backdrop-filter:blur(10px)}
+/* the header inverts over whatever is behind it (mix-blend), so it needs no background of its own */
 header.hide{transform:translateY(-110%)}
-header{color:#fff;mix-blend-mode:difference}header.dark{color:#fff}header.dark.solid{background:rgba(12,13,16,.8)}
+header{color:#fff;mix-blend-mode:difference}header.dark{color:#fff}
 .logo{display:flex;align-items:baseline;gap:14px;text-decoration:none}
 .logo strong{font:700 20px Inter,sans-serif;letter-spacing:.28em}
 .logo span{font-size:12px;letter-spacing:.1em;opacity:.75}
@@ -452,8 +452,10 @@ addEventListener('beforeunload', () => window.scrollTo(0, 0));
   };
   const lay = () => {
     fitFig();
-    const off = el => { const f = el.closest('.hero-fig'); return f && window.gsap ? gsap.getProperty(f, 'y') : 0; };
-    const box = el => { const r = el.getBoundingClientRect(), y = off(el); return { left: r.left, right: r.right, top: r.top - y, bottom: r.bottom - y, width: r.width, height: r.height }; };
+    // measure each window where it sits at rest, ignoring the scroll-out movement
+    const off = el => { const w = el.closest('.hero-fig') || el; if (!window.gsap) return [0, 0];
+      return [gsap.getProperty(w, 'x') + gsap.getProperty(w, 'xPercent') * w.offsetWidth / 100, gsap.getProperty(w, 'y') + gsap.getProperty(w, 'yPercent') * w.offsetHeight / 100]; };
+    const box = el => { const r = el.getBoundingClientRect(), [x, y] = off(el); return { left: r.left - x, right: r.right - x, top: r.top - y, bottom: r.bottom - y, width: r.width, height: r.height }; };
     const scs = [...hero.querySelectorAll('.scene')], rs = scs.map(sc => box(sc.parentElement));
     const hr = { left: Math.min(...rs.map(r => r.left)), top: Math.min(...rs.map(r => r.top)) };
     hr.width = Math.max(...rs.map(r => r.right)) - hr.left; hr.height = Math.max(...rs.map(r => r.bottom)) - hr.top;
@@ -538,6 +540,20 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
 
   // opening
   const intro = gsap.timeline({ defaults: { ease, duration: 1.6 } });
+  // back from a lower page (PC): the reverse of the scroll-out — the photos fly back into place
+  let back = false;
+  try { back = sessionStorage.getItem('as-return') === '1'; sessionStorage.removeItem('as-return'); } catch (e) {}
+  try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && /\.html$/.test(r.pathname) && !/index\.html$/.test(r.pathname)) back = true; } catch (e) {}
+  if (back && matchMedia('(min-width: 1101px)').matches) {
+    const cur = document.getElementById('curtain'), rc = s => document.querySelector(s).getBoundingClientRect();
+    gsap.set(cur, { clipPath: 'inset(0% 0% 0% 0%)' });
+    intro.to(cur, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'expo.inOut' })
+         .from('.hero-main', { yPercent: () => -(innerHeight + 40) / rc('.hero-main').height * 100, duration: 1.7, ease: 'expo.out' }, '-=.45')
+         .from('.hero-sub', { xPercent: () => (innerWidth - rc('.hero-sub').left + 40) / rc('.hero-sub').width * 100, duration: 1.7, ease: 'expo.out' }, '-=1.55')
+         .from('.hero-fig', { xPercent: () => -(rc('.hero-fig').right + 60) / rc('.hero-fig').width * 100, duration: 1.7, ease: 'expo.out' }, '<')
+         .from('.hero .line>span', { yPercent: 110, stagger: 0.12 }, '-=1.3')
+         .from('.hero-more,.scroll-hint,.slide-ind,.hero-cap', { y: 24, autoAlpha: 0, stagger: 0.1, duration: 1.2 }, '-=1.2');
+  } else
   intro.from('.hero-main', { clipPath: 'inset(50% 0% 50% 0%)', duration: 1.8, ease: 'expo.inOut' })
        .from('.hero .s1', { scale: 1.35, duration: 2.6 }, '<')
        .from('.hero .line>span', { yPercent: 110, stagger: 0.12 }, '-=1.6')
@@ -551,7 +567,6 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
   gsap.set('.hero-sub .scene', { scale: 1.28 });
   gsap.to('.hero-main .scene, .hero-third .scene', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.2 } });
   // the left card rises faster than the rest
-  gsap.to('.hero-fig', { y: () => -0.35 * innerHeight, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true } });
   gsap.to('.hero-sub .scene', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 } });
   ScrollTrigger.addEventListener('refreshInit', () => window.__layScenes && window.__layScenes());
 
@@ -583,7 +598,20 @@ if (!reduce && window.gsap && window.ScrollTrigger) {
     };
     gsap.delayedCall(2.6, () => { drift(0); tick(); gsap.delayedCall(HOLD, next); });
   }
-  gsap.to('.hero-copy', { y: -120, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: '80% top', scrub: 1 } });
+  // scroll out (PC): the hero holds still while the photos leave the screen —
+  // right photo to the right, left photo to the left, the tall column upward
+  const heroMM = gsap.matchMedia();
+  heroMM.add('(min-width: 1101px)', () => {
+    gsap.timeline({ defaults: { ease: 'power2.in' }, scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: 1, invalidateOnRefresh: true } })
+      .to('.hero-copy', { y: -80, autoAlpha: 0, duration: .5, ease: 'power1.in' }, 0)
+      .to('.slide-ind,.scroll-hint', { autoAlpha: 0, duration: .3 }, 0)
+      .to('.hero-sub', { x: () => innerWidth - document.querySelector('.hero-sub').offsetLeft + 40, duration: 1 }, 0)
+      .to('.hero-fig', { x: () => { const f = document.querySelector('.hero-fig'); return -(f.offsetLeft + f.offsetWidth) - 60; }, duration: 1 }, 0.05)
+      .to('.hero-main', { y: () => -(innerHeight + 40), duration: 1.1 }, 0.15);
+  });
+  heroMM.add('(max-width: 1100px)', () => {
+    gsap.to('.hero-copy', { y: -120, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: '80% top', scrub: 1 } });
+  });
 
   // about: pinned, image opens from a thin vertical window
   const ab = gsap.timeline({ scrollTrigger: { trigger: '.about', start: 'top top', end: '+=180%', pin: true, scrub: 1.2 } });
